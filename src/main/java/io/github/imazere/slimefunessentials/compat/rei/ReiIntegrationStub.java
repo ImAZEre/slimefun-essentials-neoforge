@@ -1,12 +1,10 @@
 package io.github.imazere.slimefunessentials.compat.rei;
 
 import io.github.imazere.slimefunessentials.SlimefunEssentials;
+import io.github.imazere.slimefunessentials.client.SlimefunClientRegistry;
 import io.github.imazere.slimefunessentials.utils.CompatUtils;
 
-/**
- * REI hook stub. Known NeoForge 26.3 artifact: RoughlyEnoughItems-neoforge 26.3.823.
- * Phase 1 only detects load; no category/display plugins yet.
- */
+/** REI stub fed by Phase 3 catalog counts (no REI API compile dep). */
 public final class ReiIntegrationStub {
     private ReiIntegrationStub() {}
 
@@ -15,6 +13,8 @@ public final class ReiIntegrationStub {
             return;
         }
         SlimefunEssentials.LOGGER.info(
-                "REI detected — display plugin stub only (no API wiring in Phase 1)");
+                "REI detected — display stub: {} items / {} recipes ready for plugin wiring",
+                SlimefunClientRegistry.itemCount(),
+                SlimefunClientRegistry.recipeCount());
     }
 }
