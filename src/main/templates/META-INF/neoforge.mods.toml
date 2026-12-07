@@ -13,7 +13,7 @@ description='''
 NeoForge 26.3 client companion port of Slimefun Essentials (Fabric / MIT).
 Targets ImAZEre slimefun4-neoforge - not the Bukkit Slimefun4 plugin.
 
-Phase 2: CORE catalog via BoundItem/BoundBlock + RecipeRegistry + guide groups (no SSE/plugin protocol).
+Phase 3: CORE + Waves 1-3 + Mechanization catalog via BoundItem/BoundBlock + RecipeRegistry + guide groups (no SSE/plugin protocol).
 '''
 
 [[dependencies.${mod_id}]]

@@ -13,6 +13,7 @@ Targets **[ImAZEre/slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neof
 | Java toolchain | **25** |
 | Mod id | `slimefun_essentials` |
 | Group | `io.github.imazere.slimefunessentials` |
+| Mod version | **0.3.0** |
 | Core dependency | `io.github.imazere.slimefun:slimefun:0.1.0` (composite / mavenLocal / GPR) |
 | License | MIT |
 
@@ -21,19 +22,21 @@ Targets **[ImAZEre/slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neof
 | Phase | Scope | Status |
 | --- | --- | --- |
 | **1** | Scaffold + compileable port skeleton | Done (merged) |
-| **2** | Rewire to slimefun4-neoforge BoundItem / BoundBlock / RecipeRegistry / guide (**CORE** `slimefun` namespace) | **This PR** |
-| **3** | Addon Waves 1–3 + Mechanization discovery | Queued |
+| **2** | CORE BoundItem / BoundBlock / RecipeRegistry / guide (`slimefun` namespace) | Done (merged) |
+| **3** | Addon Waves 1–3 + Mechanization discovery + EMI/Jade catalog stubs | **This PR** |
 
 ### Upstream dependency note
 
-The original Fabric mod required **Slimefun Server Essentials** and Bukkit/plugin CMD IDs. **That protocol is not used here.** Phase 2 reads the live NeoForge core API instead.
+The original Fabric mod required **Slimefun Server Essentials** and Bukkit/plugin CMD IDs. **That protocol is not used here.** Discovery reads the live NeoForge `SlimefunApi` instead.
 
-## Phase 2 surface
+## Phase 3 surface
 
-- `NeoForgeCoreBridge` syncs CORE items, recipes, and guide item-groups into `SlimefunClientRegistry`
-- BoundItem / BoundBlock metadata annotated on listings when `MinecraftItemBridge` bindings exist
-- SSE bridge class retained only as a deprecated marker (`ServerEssentialsBridge.isActive() == false`)
-- EMI/JEI/REI/Jade/Cloth remain detect-only stubs
+- `NeoForgeCatalogBridge` syncs items/recipes/guide groups with `CatalogScope` (`CORE_ONLY`, `ADDONS_ONLY`, `CORE_AND_ADDONS`)
+- `AddonNamespaces` allowlists Waves 1–3 + Mechanization (26 addon mod ids)
+- Client bootstrap defaults to `CORE_AND_ADDONS`
+- `TexturePaths` exposes pack placeholder probe paths for items/blocks (no vendored art)
+- EMI/JEI/REI/Jade stubs consume live catalog counts / BoundBlock listings
+- `NeoForgeCoreBridge` remains a CORE-only facade for Phase 2 callers/tests
 
 ## Build
 

@@ -1,11 +1,13 @@
 package io.github.imazere.slimefunessentials.compat.jade;
 
 import io.github.imazere.slimefunessentials.SlimefunEssentials;
+import io.github.imazere.slimefunessentials.client.SlimefunClientRegistry;
+import io.github.imazere.slimefunessentials.client.SlimefunItemEntry;
+import io.github.imazere.slimefunessentials.client.TexturePaths;
 import io.github.imazere.slimefunessentials.utils.CompatUtils;
 
 /**
- * Jade hook stub. Known NeoForge 26.3 artifact: jade 26.3.5+neoforge (Modrinth).
- * Upstream used Jade for Slimefun block tooltips via SSE; Phase 2 will use BoundBlock data.
+ * Jade hook stub using BoundBlock-annotated listings from the Phase 3 catalog.
  */
 public final class JadeIntegrationStub {
     private JadeIntegrationStub() {}
@@ -14,7 +16,22 @@ public final class JadeIntegrationStub {
         if (!CompatUtils.isJadeLoaded()) {
             return;
         }
+        long boundBlocks =
+                SlimefunClientRegistry.items().stream()
+                        .filter(i -> i.displayName().contains("[BoundBlock]"))
+                        .count();
         SlimefunEssentials.LOGGER.info(
-                "Jade detected — block tooltip stub only (no API wiring in Phase 1)");
+                "Jade detected — BoundBlock tooltip stub: {} block candidates of {} items",
+                boundBlocks,
+                SlimefunClientRegistry.itemCount());
+        SlimefunClientRegistry.items().stream()
+                .filter(i -> i.displayName().contains("[BoundBlock]"))
+                .limit(5)
+                .forEach(
+                        (SlimefunItemEntry item) ->
+                                SlimefunEssentials.LOGGER.debug(
+                                        "Jade texture probe: {} -> {}",
+                                        item.id(),
+                                        TexturePaths.blockTexture(item.id())));
     }
 }
