@@ -9,3 +9,29 @@ plugins {
 }
 
 rootProject.name = 'slimefun-essentials-neoforge'
+
+// Optional composite build against a local slimefun4-neoforge checkout (addons pattern).
+// Disable with -Pslimefun.composite=false when resolving from mavenLocal / GitHub Packages only.
+def compositeProp = providers.gradleProperty('slimefun.composite')
+def compositeRequested = compositeProp.map { it.toBoolean() }.orElse(true).get()
+
+def slimefunCandidates = []
+def pathProp = providers.gradleProperty('slimefun.path')
+if (pathProp.isPresent()) {
+    slimefunCandidates << file(pathProp.get())
+}
+slimefunCandidates << file('../slimefun4-neoforge')
+slimefunCandidates << file('slimefun4-neoforge')
+
+def slimefunDir = slimefunCandidates.find { it != null && it.directory && new File(it, 'settings.gradle').exists() }
+
+if (compositeRequested && slimefunDir != null) {
+    println "Including slimefun4-neoforge composite build from ${slimefunDir.canonicalPath}"
+    includeBuild(slimefunDir) {
+        dependencySubstitution {
+            substitute module('io.github.imazere.slimefun:slimefun') using project(':')
+        }
+    }
+} else if (compositeRequested) {
+    println 'No local slimefun4-neoforge found for composite build; resolving via mavenLocal / GitHub Packages / declared repos.'
+}

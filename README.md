@@ -13,44 +13,39 @@ Targets **[ImAZEre/slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neof
 | Java toolchain | **25** |
 | Mod id | `slimefun_essentials` |
 | Group | `io.github.imazere.slimefunessentials` |
+| Core dependency | `io.github.imazere.slimefun:slimefun:0.1.0` (composite / mavenLocal / GPR) |
 | License | MIT |
-
-MDK layout mirrors [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) / [NeoForge MDK 26.3](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle).
 
 ## Phase status
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| **1** | Scaffold + compileable port skeleton (config, item/recipe listing stubs, EMI/JEI/REI/Jade/Cloth detection stubs) | **This PR** |
-| **2** | Rewire to slimefun4-neoforge BoundItem / BoundBlock / RecipeRegistry (CORE) | Queued |
+| **1** | Scaffold + compileable port skeleton | Done (merged) |
+| **2** | Rewire to slimefun4-neoforge BoundItem / BoundBlock / RecipeRegistry / guide (**CORE** `slimefun` namespace) | **This PR** |
 | **3** | Addon Waves 1–3 + Mechanization discovery | Queued |
 
-### Upstream dependency note (important)
+### Upstream dependency note
 
-The original Fabric mod required **Slimefun Server Essentials** on the server and used plugin CustomModelData / Slimefun IDs over S2C payloads. **Phase 1 does not implement that protocol.** Phase 2 replaces it with ImAZEre NeoForge APIs.
+The original Fabric mod required **Slimefun Server Essentials** and Bukkit/plugin CMD IDs. **That protocol is not used here.** Phase 2 reads the live NeoForge core API instead.
 
-## What compiles in Phase 1
+## Phase 2 surface
 
-- NeoForge mod entry (`slimefun_essentials`) + client-only bootstrap
-- JSON config (`config/slimefun_essentials.json`) with upstream keys
-- Client item / recipe / category listing stubs (`SlimefunClientRegistry`)
-- Optional companion **stubs** (detect-only, no EMI/JEI/REI/Jade/Cloth API compile deps): EMI, JEI (`jei-26.3-neoforge` 31.25.x), REI (26.3.823), Jade (26.3.5+neoforge), Cloth Config (26.3.161)
-- MIT license + upstream GUI textures / lang keys
-
-## What is stubbed / deferred
-
-- Slimefun Server Essentials packet codecs and reload screens
-- Real EMI/JEI/REI recipe plugins and Jade block providers
-- Cloth Config GUI (JSON config still works)
-- BoundItem/BoundBlock/RecipeRegistry bridge (Phase 2)
+- `NeoForgeCoreBridge` syncs CORE items, recipes, and guide item-groups into `SlimefunClientRegistry`
+- BoundItem / BoundBlock metadata annotated on listings when `MinecraftItemBridge` bindings exist
+- SSE bridge class retained only as a deprecated marker (`ServerEssentialsBridge.isActive() == false`)
+- EMI/JEI/REI/Jade/Cloth remain detect-only stubs
 
 ## Build
 
+Checkout [slimefun4-neoforge](https://github.com/ImAZEre/slimefun4-neoforge) as a sibling (`../slimefun4-neoforge`) or pass `-Pslimefun.path=...`:
+
 ```bash
 ./gradlew build
+# or
+./gradlew build -Pslimefun.path=/path/to/slimefun4-neoforge
 ```
 
-Requires network for Gradle, NeoForge, and the Java 25 toolchain (Foojay resolver).
+CI checks out the core repo into `./slimefun4-neoforge` for the composite build.
 
 ## Attribution
 
