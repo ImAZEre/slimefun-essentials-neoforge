@@ -11,10 +11,9 @@ logoFile="assets/slimefun_essentials/icon.png"
 authors="ImAZEre (NeoForge port); JustAHuman_xD (original Fabric)"
 description='''
 NeoForge 26.3 client companion port of Slimefun Essentials (Fabric / MIT).
-Targets ImAZEre slimefun4-neoforge — not the Bukkit Slimefun4 plugin.
+Targets ImAZEre slimefun4-neoforge - not the Bukkit Slimefun4 plugin.
 
-Phase 1: compileable skeleton, config, item/recipe listing stubs, optional EMI/JEI/REI/Jade/Cloth stubs.
-Phase 2 will rewire away from Slimefun Server Essentials / plugin CMD IDs onto BoundItem/BoundBlock/RecipeRegistry.
+Phase 2: CORE catalog via BoundItem/BoundBlock + RecipeRegistry + guide groups (no SSE/plugin protocol).
 '''
 
 [[dependencies.${mod_id}]]
@@ -31,7 +30,7 @@ Phase 2 will rewire away from Slimefun Server Essentials / plugin CMD IDs onto B
     ordering="NONE"
     side="BOTH"
 
-# Optional companions — soft deps; Phase 1 only stubs detection.
+# Soft dep: Phase 2 bridge activates when slimefun core is present.
 [[dependencies.${mod_id}]]
     modId="slimefun"
     type="optional"

@@ -21,10 +21,8 @@ import io.github.imazere.slimefunessentials.config.ModConfig;
  * (Fabric, MIT) targeting Minecraft 26.3 / NeoForge for
  * <a href="https://github.com/ImAZEre/slimefun4-neoforge">ImAZEre/slimefun4-neoforge</a>.
  *
- * <p><b>Phase 1:</b> skeleton + config + item/recipe listing stubs + optional companion stubs.
- * The original Fabric mod depended on <em>Slimefun Server Essentials</em> plugin packets and
- * Bukkit/CMD item IDs — Phase 2 rewires that to slimefun4-neoforge BoundItem / BoundBlock /
- * RecipeRegistry APIs.
+ * <p><b>Phase 2:</b> CORE catalog sync via slimefun4-neoforge BoundItem / BoundBlock /
+ * RecipeRegistry / guide APIs ({@code NeoForgeCoreBridge}). No Slimefun Server Essentials protocol.
  */
 @Mod(SlimefunEssentials.MOD_ID)
 public class SlimefunEssentials {

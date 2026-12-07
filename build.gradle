@@ -19,7 +19,24 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Optional companions (Phase 2+ may add compileOnly/localRuntime here).
+    mavenCentral()
+    mavenLocal()
+
+    // Published core artifacts when not using includeBuild / mavenLocal.
+    def gprUser = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+    def gprKey = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+    if (gprUser && gprKey) {
+        maven {
+            name = 'GitHubPackagesSlimefun'
+            url = uri('https://maven.pkg.github.com/ImAZEre/slimefun4-neoforge')
+            credentials {
+                username = gprUser
+                password = gprKey
+            }
+        }
+    }
+
+    // Optional companions (detect stubs; not hard deps).
     maven { url = 'https://maven.shedaniel.me/' }
     maven { url = 'https://maven.blamejared.com/' }
     maven { url = 'https://maven.terraformersmc.com/releases/' }
@@ -84,6 +101,9 @@ configurations {
 }
 
 dependencies {
+    // Slimefun core — composite build, mavenLocal, or GitHub Packages (see settings.gradle).
+    implementation "${slimefun_group}:${slimefun_artifact}:${slimefun_version}"
+
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

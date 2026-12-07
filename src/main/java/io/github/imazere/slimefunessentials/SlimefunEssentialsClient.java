@@ -6,7 +6,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-import io.github.imazere.slimefunessentials.bridge.ServerEssentialsBridge;
 import io.github.imazere.slimefunessentials.client.ClientBootstrap;
 import io.github.imazere.slimefunessentials.compat.CompatHooks;
 
@@ -23,7 +22,6 @@ public class SlimefunEssentialsClient {
         event.enqueueWork(() -> {
             ClientBootstrap.init();
             CompatHooks.initStubs();
-            ServerEssentialsBridge.logPhase1Status();
         });
     }
 }
