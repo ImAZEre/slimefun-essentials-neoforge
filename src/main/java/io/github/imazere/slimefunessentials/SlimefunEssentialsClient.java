@@ -16,12 +16,15 @@ import io.github.imazere.slimefunessentials.compat.CompatHooks;
 public class SlimefunEssentialsClient {
     public SlimefunEssentialsClient(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::onClientSetup);
+        this.modContainer = modContainer;
     }
+
+    private final ModContainer modContainer;
 
     private void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ClientBootstrap.init();
-            CompatHooks.initStubs();
+            CompatHooks.init(modContainer);
         });
     }
 }

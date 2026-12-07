@@ -36,7 +36,7 @@ public class SlimefunEssentials {
         ModConfig.load();
 
         LOGGER.info(
-                "Slimefun Essentials NeoForge {} loaded (phase=1 skeleton; SSE bridge stubbed; companion stubs={})",
+                "Slimefun Essentials NeoForge {} loaded (client integrations 0.4.x; companions={})",
                 modContainer.getModInfo().getVersion(),
                 CompatHooks.describePresent());
     }

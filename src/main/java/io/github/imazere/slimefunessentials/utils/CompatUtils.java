@@ -11,12 +11,16 @@ public final class CompatUtils {
     }
 
     public static boolean isClothConfigLoaded() {
-        // NeoForge cloth-config commonly uses cloth_config; Fabric used cloth-config2.
         return isModLoaded("cloth_config") || isModLoaded("cloth-config") || isModLoaded("cloth-config2");
     }
 
     public static boolean isRecipeModLoaded() {
         return isEmiLoaded() || isReiLoaded() || isJeiLoaded();
+    }
+
+    public static boolean isBlockFeatureModLoaded() {
+        // NeoForge Bound* textures replace Fabric MBP; Jade remains the overlay companion.
+        return isJadeLoaded();
     }
 
     public static boolean isEmiLoaded() {

@@ -12,10 +12,17 @@
 
   "slimefun_essentials.key_bind.open_config": "Open Config",
   "slimefun_essentials.config.category.general": "General",
-  "slimefun_essentials.config.option.recipe_features": "Enable Recipe Features",
-  "slimefun_essentials.config.option.recipe_features.tooltip": "-> Enables Jei, Rei, & Emi compatibility",
-
   "slimefun_essentials.config.category.visual": "Visual",
+
+  "slimefun_essentials.config.option.block_features": "Enable Block Features",
+  "slimefun_essentials.config.option.block_features.tooltip": "-> Jade tooltips for placed Bound* blocks (NeoForge registry / MachineBlock)",
+  "slimefun_essentials.config.option.recipe_features": "Enable Recipe Features",
+  "slimefun_essentials.config.option.recipe_features.tooltip": "-> Enables JEI, REI, & EMI compatibility",
+  "slimefun_essentials.config.option.addons": "Addons",
+  "slimefun_essentials.config.option.addons.tooltip": "Namespaces / addon display names synced into recipe viewers when auto-toggle is off",
+  "slimefun_essentials.config.option.auto_toggle_addons": "Auto Toggle Addons",
+  "slimefun_essentials.config.option.auto_toggle_addons.tooltip": "Automatically enable loaded Wave / Mechanization addon mods in the addons list",
+
   "slimefun_essentials.config.option.replace_item_identifiers": "Replace Item Ids",
   "slimefun_essentials.config.option.replace_item_identifiers.tooltip": "E.g. \"minecraft:gunpowder\" -> \"slimefun:pure_ore_cluster\"",
   "slimefun_essentials.config.option.hide_background_tooltips": "Hide Background Tooltips",

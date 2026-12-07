@@ -40,3 +40,7 @@ repo/
 
 ### Upstream reference clone (local only) ###
 .upstream/
+
+### Composite slimefun4-neoforge checkout / symlink (CI clones separately) ###
+/slimefun4-neoforge
+/slimefun4-neoforge/
