@@ -13,7 +13,7 @@ description='''
 NeoForge 26.3 client companion port of Slimefun Essentials (Fabric / MIT).
 Targets ImAZEre slimefun4-neoforge - not the Bukkit Slimefun4 plugin.
 
-Phase 3: CORE + Waves 1-3 + Mechanization catalog via BoundItem/BoundBlock + RecipeRegistry + guide groups (no SSE/plugin protocol).
+0.4.x: real EMI/JEI/REI plugins from catalog bridges, Jade Bound* tooltips, Cloth Config + NeoForge Mod Menu screen, built-in slimefun-resourcepack v0.1.1 Bound* textures.
 '''
 
 [[dependencies.${mod_id}]]
@@ -30,7 +30,6 @@ Phase 3: CORE + Waves 1-3 + Mechanization catalog via BoundItem/BoundBlock + Rec
     ordering="NONE"
     side="BOTH"
 
-# Soft dep: Phase 2 bridge activates when slimefun core is present.
 [[dependencies.${mod_id}]]
     modId="slimefun"
     type="optional"
@@ -69,6 +68,6 @@ Phase 3: CORE + Waves 1-3 + Mechanization catalog via BoundItem/BoundBlock + Rec
 [[dependencies.${mod_id}]]
     modId="cloth_config"
     type="optional"
-    versionRange="*"
+    versionRange="[${cloth_config_version},)"
     ordering="NONE"
     side="CLIENT"

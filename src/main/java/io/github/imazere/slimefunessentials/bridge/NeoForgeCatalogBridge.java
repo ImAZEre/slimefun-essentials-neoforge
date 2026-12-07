@@ -19,6 +19,7 @@ import io.github.imazere.slimefunessentials.SlimefunEssentials;
 import io.github.imazere.slimefunessentials.client.SlimefunClientRegistry;
 import io.github.imazere.slimefunessentials.client.SlimefunItemEntry;
 import io.github.imazere.slimefunessentials.client.SlimefunRecipeEntry;
+import io.github.imazere.slimefunessentials.config.ModConfig;
 import io.github.imazere.slimefunessentials.utils.CompatUtils;
 
 /**
@@ -54,7 +55,7 @@ public final class NeoForgeCatalogBridge {
         int items = 0;
         int addonItems = 0;
         for (SlimefunItem item : api.items().all()) {
-            if (!scope.accepts(item.getId())) {
+            if (!accepts(scope, item.getId())) {
                 continue;
             }
             SlimefunClientRegistry.putItem(toItemEntry(item, itemBridge));
@@ -67,7 +68,7 @@ public final class NeoForgeCatalogBridge {
         int recipes = 0;
         int addonRecipes = 0;
         for (SlimefunRecipe recipe : api.recipes().recipes()) {
-            if (!scope.accepts(recipe.result())) {
+            if (!accepts(scope, recipe.result())) {
                 continue;
             }
             SlimefunClientRegistry.putRecipe(toRecipeEntry(recipe));
@@ -79,7 +80,7 @@ public final class NeoForgeCatalogBridge {
 
         int groups = 0;
         for (ItemGroup group : api.guide().itemGroups().all()) {
-            if (!scope.accepts(group.id())) {
+            if (!accepts(scope, group.id())) {
                 continue;
             }
             SlimefunClientRegistry.putCategory(group.id().toString());
@@ -97,6 +98,21 @@ public final class NeoForgeCatalogBridge {
                 addonRecipes,
                 groups);
         return result;
+    }
+
+    /**
+     * Scope allowlist always applies. When {@code auto_toggle_addons} is off, the Cloth addons list
+     * further filters namespaces (manual curation). When on, discovered Wave/Mechanization namespaces
+     * pass through after {@link ModConfig#applyAutoToggleAddons()} updates the list for the UI.
+     */
+    private static boolean accepts(CatalogScope scope, SlimefunItemId id) {
+        if (!scope.accepts(id)) {
+            return false;
+        }
+        if (ModConfig.autoToggleAddons()) {
+            return true;
+        }
+        return ModConfig.isAddonEnabled(id.namespace());
     }
 
     private static SlimefunItemEntry toItemEntry(SlimefunItem item, MinecraftItemBridge itemBridge) {

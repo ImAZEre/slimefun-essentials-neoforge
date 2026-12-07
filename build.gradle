@@ -12,17 +12,32 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
-sourceSets.main.resources {
-    srcDir('src/generated/resources')
-    exclude("**/*.bbmodel")
-    exclude("src/generated/**/.cache")
+def boundPackDir = layout.buildDirectory.dir('generated/boundPack')
+def boundPackRoot = layout.buildDirectory.dir('generated/boundPack/resourcepack')
+
+sourceSets {
+    main {
+        java {
+            // EMI API stubs compile with main (MC/NeoForge classpath) but are stripped from the jar.
+            srcDir 'src/emiApi/java'
+        }
+        resources {
+            srcDir('src/generated/resources')
+            srcDir(boundPackDir)
+            exclude("**/*.bbmodel")
+            exclude("src/generated/**/.cache")
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
 }
 
 repositories {
     mavenCentral()
     mavenLocal()
 
-    // Published core artifacts when not using includeBuild / mavenLocal.
     def gprUser = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
     def gprKey = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
     if (gprUser && gprKey) {
@@ -36,7 +51,6 @@ repositories {
         }
     }
 
-    // Optional companions (detect stubs; not hard deps).
     maven { url = 'https://maven.shedaniel.me/' }
     maven { url = 'https://maven.blamejared.com/' }
     maven { url = 'https://maven.terraformersmc.com/releases/' }
@@ -50,7 +64,6 @@ base {
     archivesName = mod_id
 }
 
-// Mojang ships Java 25 to end users in 26.3, so mods should target Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
@@ -96,13 +109,21 @@ neoForge {
     }
 }
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 dependencies {
-    // Slimefun core — composite build, mavenLocal, or GitHub Packages (see settings.gradle).
     implementation "${slimefun_group}:${slimefun_artifact}:${slimefun_version}"
+
+    // Recipe viewers / overlays — compileOnly so the core jar builds without them at runtime.
+    compileOnly "mezz.jei:jei-26.3-neoforge:${jei_version}"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+
+    // Optional: compile against a real EMI jar when -Pemi.jar=... is provided.
+    def emiJarProp = findProperty('emi.jar')
+    if (emiJarProp != null) {
+        compileOnly files(emiJarProp)
+    }
 
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
@@ -111,6 +132,58 @@ dependencies {
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+}
+
+// Fetch slimefun-resourcepack v0.1.1 and stage it as a built-in nested pack (Bound* IDs).
+tasks.register('fetchBoundTextures') {
+    description = 'Download slimefun-resourcepack and stage as built-in resourcepack/'
+    def packVersion = slimefun_resourcepack_version
+    def packUrl = slimefun_resourcepack_url
+    def rootDir = boundPackRoot
+    def buildDir = layout.buildDirectory
+    def markerFile = layout.buildDirectory.file("generated/boundPack/.pack-${slimefun_resourcepack_version}")
+    outputs.file(markerFile)
+    outputs.dir(rootDir)
+    doLast {
+        def root = rootDir.get().asFile
+        def zipFile = new File(buildDir.get().asFile, "tmp/slimefun-resourcepack-${packVersion}.zip")
+        zipFile.parentFile.mkdirs()
+        if (!zipFile.exists() || zipFile.length() < 1000) {
+            // Prefer a pre-downloaded zip from the agent environment when present.
+            def localZip = new File('/tmp/sfe-pack-0.1.1.zip')
+            if (localZip.exists()) {
+                zipFile.bytes = localZip.bytes
+            } else {
+                new URI(packUrl).toURL().withInputStream { raw ->
+                    zipFile.withOutputStream { out -> out << raw }
+                }
+            }
+        }
+        root.deleteDir()
+        root.mkdirs()
+        ant.unzip(src: zipFile, dest: root) {
+            patternset {
+                include(name: 'pack.mcmeta')
+                include(name: 'pack.png')
+                include(name: 'assets/**')
+                include(name: 'ATTRIBUTION.md')
+                include(name: 'THIRD_PARTY.md')
+                include(name: 'licenses/**')
+            }
+        }
+        def marker = markerFile.get().asFile
+        marker.parentFile.mkdirs()
+        marker.text = packVersion
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    dependsOn fetchBoundTextures
+}
+
+// Do not ship EMI API stubs in the published jar (runtime EMI provides them when installed).
+tasks.named('jar', Jar).configure {
+    exclude 'dev/emi/**'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -122,6 +195,10 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            cloth_config_version   : cloth_config_version,
+            jei_version            : jei_version,
+            rei_version            : rei_version,
+            jade_version           : jade_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

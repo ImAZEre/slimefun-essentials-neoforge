@@ -3,17 +3,17 @@ package io.github.imazere.slimefunessentials.compat;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.neoforged.fml.ModContainer;
+
 import io.github.imazere.slimefunessentials.SlimefunEssentials;
-import io.github.imazere.slimefunessentials.compat.cloth.ClothConfigStub;
-import io.github.imazere.slimefunessentials.compat.emi.EmiIntegrationStub;
-import io.github.imazere.slimefunessentials.compat.jade.JadeIntegrationStub;
-import io.github.imazere.slimefunessentials.compat.jei.JeiIntegrationStub;
-import io.github.imazere.slimefunessentials.compat.rei.ReiIntegrationStub;
+import io.github.imazere.slimefunessentials.compat.cloth.ClothConfigIntegration;
 import io.github.imazere.slimefunessentials.utils.CompatUtils;
 
 /**
- * Optional companion stubs. Phase 1 does not compile against EMI/JEI/REI/Jade/Cloth APIs —
- * only detects presence and logs. Wire real plugins in later phases when deps are pinned.
+ * Optional companion detection + Cloth/ModMenu registration.
+ *
+ * <p>EMI / JEI / REI / Jade plugins self-register via their annotations when those mods are
+ * installed; this class only logs presence and wires Cloth Config's NeoForge config screen.
  */
 public final class CompatHooks {
     private CompatHooks() {}
@@ -41,12 +41,10 @@ public final class CompatHooks {
         return present.isEmpty() ? "none" : String.join(",", present);
     }
 
-    public static void initStubs() {
-        EmiIntegrationStub.initIfPresent();
-        JeiIntegrationStub.initIfPresent();
-        ReiIntegrationStub.initIfPresent();
-        JadeIntegrationStub.initIfPresent();
-        ClothConfigStub.initIfPresent();
-        SlimefunEssentials.LOGGER.info("Compat stubs initialized ({})", describePresent());
+    public static void init(ModContainer container) {
+        ClothConfigIntegration.register(container);
+        SlimefunEssentials.LOGGER.info(
+                "Compat ready ({}); recipe viewers / Jade self-register when installed",
+                describePresent());
     }
 }
